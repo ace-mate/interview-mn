@@ -2,7 +2,6 @@ import type { Course } from "@workspace/course-domain";
 import { Button } from "@workspace/ui/components/button";
 import Link from "next/link";
 
-
 interface CourseCardProps {
   course: Course;
 }
