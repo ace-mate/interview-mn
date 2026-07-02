@@ -41,6 +41,9 @@ importers:
       '@supabase/supabase-js':
         specifier: ^2.46.1
         version: 2.52.1
+      '@workspace/course-domain':
+        specifier: workspace:*
+        version: link:../../packages/course-domain
       hono:
         specifier: ^4.8.3
         version: 4.8.9
@@ -96,6 +99,9 @@ importers:
       '@workspace/api':
         specifier: workspace:*
         version: link:../api
+      '@workspace/course-domain':
+        specifier: workspace:*
+        version: link:../../packages/course-domain
       '@workspace/ui':
         specifier: workspace:*
         version: link:../../packages/ui
@@ -142,6 +148,15 @@ importers:
       dotenv-cli:
         specifier: ^9.0.0
         version: 9.0.0
+      typescript:
+        specifier: ^5.7.3
+        version: 5.7.3
+
+  packages/course-domain:
+    devDependencies:
+      '@workspace/typescript-config':
+        specifier: workspace:*
+        version: link:../typescript-config
       typescript:
         specifier: ^5.7.3
         version: 5.7.3
