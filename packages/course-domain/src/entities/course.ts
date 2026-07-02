@@ -1,6 +1,3 @@
-// Shared course domain types. Pure types with no database, framework, or
-// transport dependencies — safe to import from any app or layer.
-
 export type CourseRole = "student" | "educator";
 
 // A course entity.
