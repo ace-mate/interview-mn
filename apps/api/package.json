@@ -5,7 +5,7 @@
     ".": "./src/infrastructure/http/orpc/types.ts"
   },
   "scripts": {
-    "dev": "bun run --hot src/index.ts"
+    "dev": "dotenv -e ../../.env.local -- bun run --hot src/index.ts"
   },
   "dependencies": {
     "@hono/zod-validator": "^0.7.0",
@@ -21,6 +21,7 @@
     "@types/node": "^20",
     "@types/pg": "^8.15.4",
     "@workspace/typescript-config": "workspace:*",
+    "dotenv-cli": "^9.0.0",
     "kysely-supabase": "^0.2.0"
   }
 }
