@@ -1,4 +1,4 @@
-import { CourseNotFoundError, GetCourseDetailsUseCase, ListEnrolledCoursesUseCase } from "@workspace/course-domain";
+import { CourseNotFoundError, GetCourseDetailsUseCase, ListEnrolledCoursesUseCase, enrolledCourseSchema } from "@workspace/course-domain";
 import { ORPCError } from "@orpc/server";
 import { kyselyInstance } from "../../../config/database";
 import { KyselyCourseRepository } from "../../../repo/kysely-course-repository";
@@ -14,11 +14,13 @@ const getCourseDetails = new GetCourseDetailsUseCase(courseRepository);
 export const coursesRouter = {
     list: base
         .use(requireAuth)
+        .output(z.array(enrolledCourseSchema))
         .handler(({ context }) => listEnrolledCourses.execute(context.authUser.id)),
     get: base
         .use(requireAuth)
         .route({ method: "GET", path: "/courses/{courseId}" })
         .input(z.object({ courseId: z.string().nonempty() }))
+        .output(enrolledCourseSchema)
         .handler(async ({ input, context }) => {
             try {
                 return await getCourseDetails.execute(context.authUser.id, input.courseId);

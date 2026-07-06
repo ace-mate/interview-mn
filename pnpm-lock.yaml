@@ -153,6 +153,10 @@ importers:
         version: 5.7.3
 
   packages/course-domain:
+    dependencies:
+      zod:
+        specifier: ^3.25.67
+        version: 3.25.76
     devDependencies:
       '@workspace/typescript-config':
         specifier: workspace:*

@@ -1,4 +1,4 @@
-import { CourseNotFoundError, ListExamsForACourseUseCase } from "@workspace/course-domain";
+import { CourseNotFoundError, ListExamsForACourseUseCase, examSchema } from "@workspace/course-domain";
 import { ORPCError } from "@orpc/server";
 import { kyselyInstance } from "../../../config/database";
 import { KyselyCourseRepository } from "../../../repo/kysely-course-repository";
@@ -16,6 +16,7 @@ export const examsRouter = {
         .input(z.object({
             courseId: z.string().nonempty()   // must match {courseId} in the path
         }))
+        .output(z.array(examSchema))
         .handler(async ({ input, context }) => {
             try {
                 return await listEnrolledExams.execute(context.authUser.id, input.courseId);
