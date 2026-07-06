@@ -1,11 +1,12 @@
-// Authenticated procedures: verify the Supabase JWT from the Authorization
-
 import { ORPCError } from "@orpc/server";
 import { base } from "../base";
 import { supabaseAdmin } from "../../../config/supabase";
 
-// header and expose the resolved user on the context.
 export const requireAuth = base.middleware(async ({ context, next }) => {
+    if (context.authUser) {
+        return next({ context: { ...context, authUser: context.authUser } });
+    }
+
     const token = context.headers.get("authorization")?.replace(/^Bearer /, "");
 
     if (!token) {
@@ -18,6 +19,5 @@ export const requireAuth = base.middleware(async ({ context, next }) => {
         throw new ORPCError("UNAUTHORIZED", { message: "Invalid or expired token" });
     }
 
-    return next({ context: { ...context, user: data.user } });
+    return next({ context: { ...context, authUser: data.user } });
 });
-

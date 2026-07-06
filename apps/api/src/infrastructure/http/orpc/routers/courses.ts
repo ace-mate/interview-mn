@@ -14,14 +14,14 @@ const getCourseDetails = new GetCourseDetailsUseCase(courseRepository);
 export const coursesRouter = {
     list: base
         .use(requireAuth)
-        .handler(({ context }) => listEnrolledCourses.execute(context.user.id)),
+        .handler(({ context }) => listEnrolledCourses.execute(context.authUser.id)),
     get: base
         .use(requireAuth)
         .route({ method: "GET", path: "/courses/{courseId}" })
         .input(z.object({ courseId: z.string().nonempty() }))
         .handler(async ({ input, context }) => {
             try {
-                return await getCourseDetails.execute(context.user.id, input.courseId);
+                return await getCourseDetails.execute(context.authUser.id, input.courseId);
             } catch (error) {
                 if (error instanceof CourseNotFoundError) {
                     throw new ORPCError("NOT_FOUND", { message: error.message });

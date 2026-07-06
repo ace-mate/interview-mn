@@ -18,7 +18,7 @@ export const examsRouter = {
         }))
         .handler(async ({ input, context }) => {
             try {
-                return await listEnrolledExams.execute(context.user.id, input.courseId);
+                return await listEnrolledExams.execute(context.authUser.id, input.courseId);
             } catch (error) {
                 if (error instanceof CourseNotFoundError) {
                     throw new ORPCError("NOT_FOUND", { message: error.message });
