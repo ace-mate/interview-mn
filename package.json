@@ -5,6 +5,8 @@
   "scripts": {
     "build": "turbo build",
     "dev": "dotenv -c dev -- turbo dev --env-mode=loose",
+    "api-dev": "pnpm --filter @workspace/api dev",
+    "web-dev": "pnpm --filter @workspace/web dev",
     "lint": "turbo lint",
     "format": "biome format --write .",
     "format:check": "biome format .",
