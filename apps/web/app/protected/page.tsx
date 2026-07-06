@@ -1,10 +1,8 @@
 import { CourseList } from "@/components/course-list";
-import { getQueryClient, orpc } from "@/utils/orpc/server";
-import { HydrationBoundary, dehydrate } from "@tanstack/react-query";
+import { HydrateClient, orpc, prefetch } from "@/utils/orpc/server";
 
-export default async function ProtectedPage() {
-  const queryClient = getQueryClient();
-  queryClient.prefetchQuery(orpc.courses.list.queryOptions());
+export default function ProtectedPage() {
+  prefetch(orpc.courses.list.queryOptions());
 
   return (
     <div className="flex-1 w-full max-w-4xl mx-auto p-6">
@@ -14,9 +12,9 @@ export default async function ProtectedPage() {
           <p className="text-muted-foreground mt-2">Select a course to view available exams</p>
         </div>
 
-        <HydrationBoundary state={dehydrate(queryClient)}>
+        <HydrateClient>
           <CourseList />
-        </HydrationBoundary>
+        </HydrateClient>
       </div>
     </div>
   );
