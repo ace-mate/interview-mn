@@ -11,8 +11,10 @@ const listEnrolledExams = new ListExamsForACourseUseCase(examRepository);
 
 export const examsRouter = {
     listByCourseId: base
-        .use(requireAuth).input(z.object({
-            courseId: z.string().nonempty()
+        .use(requireAuth)
+        .route({ method: "GET", path: "/courses/{courseId}/exams" })
+        .input(z.object({
+            courseId: z.string().nonempty()   // must match {courseId} in the path
         }))
         .handler(async ({ input, context }) => {
             try {

@@ -11,7 +11,7 @@ interface ExamListProps {
 }
 
 export function ExamList({ courseId }: ExamListProps) {
-  const { data: exams, isError, error, isPending } = useQuery(orpc.exams.listByCourseId.queryOptions({
+  const { data: exams, isError, error, isPending } = useQuery(orpc.courses.exams.listByCourseId.queryOptions({
       input: {
           courseId
       }
