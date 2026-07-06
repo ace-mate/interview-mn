@@ -2,6 +2,8 @@
 
 import { ExamCard } from "./exam-card";
 import { useQuery } from "@tanstack/react-query";
+import { ORPCError } from "@orpc/client";
+import { notFound } from "next/navigation";
 import { orpc } from "@/utils/orpc/client";
 
 interface ExamListProps {
@@ -9,7 +11,7 @@ interface ExamListProps {
 }
 
 export function ExamList({ courseId }: ExamListProps) {
-  const { data: exams, isError, isPending } = useQuery(orpc.exams.listByCourseId.queryOptions({
+  const { data: exams, isError, error, isPending } = useQuery(orpc.exams.listByCourseId.queryOptions({
       input: {
           courseId
       }
@@ -20,6 +22,12 @@ export function ExamList({ courseId }: ExamListProps) {
   }
 
   if (isError) {
+    // The course doesn't exist or the user isn't enrolled: render the
+    // route's not-found page instead of a generic error.
+    if (error instanceof ORPCError && error.code === "NOT_FOUND") {
+      notFound();
+    }
+
     return (
       <div className="text-center text-destructive">Failed to load exams. Please try again.</div>
     );

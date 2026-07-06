@@ -47,4 +47,15 @@ export class KyselyCourseRepository implements CourseRepository {
             updatedAt: row.updated_at
         }))
     }
+
+    async isUserEnrolledInCourse(userId: string, courseId: string): Promise<boolean> {
+        const row = await this.db
+            .selectFrom("course_members")
+            .where("user_id", "=", userId)
+            .where("course_id", "=", courseId)
+            .select("id")
+            .executeTakeFirst();
+
+        return row !== undefined;
+    }
 }
