@@ -23,6 +23,18 @@ export class KyselyCourseRepository implements CourseRepository {
             .execute();
     }
 
+    async findEnrolledCourseByIdForUser(userId: string, courseId: string): Promise<EnrolledCourse | null> {
+        const row = await this.db
+            .selectFrom("course_members")
+            .innerJoin("courses", "courses.id", "course_members.course_id")
+            .where("course_members.user_id", "=", userId)
+            .where("course_members.course_id", "=", courseId)
+            .select(enrolledCourseColumns)
+            .executeTakeFirst();
+
+        return row ?? null;
+    }
+
     async findExamsByCourseId(courseId: string): Promise<Exam[]> {
         const res = await this.db.
             selectFrom("exams")
