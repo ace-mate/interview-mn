@@ -1,6 +1,6 @@
-import type { Exam } from "@/lib/mock-data";
 import { Button } from "@workspace/ui/components/button";
 import Link from "next/link";
+import { Exam } from "../../../packages/course-domain/src/entities/exam";
 
 interface ExamCardProps {
   exam: Exam;

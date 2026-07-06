@@ -4,7 +4,7 @@ import { HydrationBoundary, dehydrate } from "@tanstack/react-query";
 
 export default async function ProtectedPage() {
   const queryClient = getQueryClient();
-  await queryClient.prefetchQuery(orpc.courses.list.queryOptions());
+  queryClient.prefetchQuery(orpc.courses.list.queryOptions());
 
   return (
     <div className="flex-1 w-full max-w-4xl mx-auto p-6">

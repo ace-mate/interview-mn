@@ -1,14 +1,31 @@
-import { mockExams } from "@/lib/mock-data";
+"use client";
+
 import { ExamCard } from "./exam-card";
+import { useQuery } from "@tanstack/react-query";
+import { orpc } from "@/utils/orpc/client";
 
 interface ExamListProps {
   courseId: string;
 }
 
 export function ExamList({ courseId }: ExamListProps) {
-  const exams = mockExams[courseId as keyof typeof mockExams] || [];
+  const { data: exams, isError, isPending } = useQuery(orpc.exams.listByCourseId.queryOptions({
+      input: {
+          courseId
+      }
+    }));
 
-  if (exams.length === 0) {
+    if (isPending) {
+    return <div className="text-center text-muted-foreground">Loading exams</div>;
+  }
+
+  if (isError) {
+    return (
+      <div className="text-center text-destructive">Failed to load exams. Please try again.</div>
+    );
+  }
+
+  if (!exams || exams.length === 0) {
     return (
       <div className="text-center text-muted-foreground">No exams available for this course.</div>
     );

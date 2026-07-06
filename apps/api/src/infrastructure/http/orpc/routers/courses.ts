@@ -1,11 +1,14 @@
 import { ListEnrolledCoursesUseCase } from "@workspace/course-domain";
 import { kyselyInstance } from "../../../config/database";
 import { KyselyCourseRepository } from "../../../repo/kysely-course-repository";
-import { authed } from "../base";
+import { base } from "../base";
+import { requireAuth } from "../middlewares/require-auth";
 
 const courseRepository = new KyselyCourseRepository(kyselyInstance);
 const listEnrolledCourses = new ListEnrolledCoursesUseCase(courseRepository);
 
 export const coursesRouter = {
-  list: authed.handler(({ context }) => listEnrolledCourses.execute(context.user.id)),
+    list: base
+        .use(requireAuth)
+        .handler(({ context }) => listEnrolledCourses.execute(context.user.id)),
 };

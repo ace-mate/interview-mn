@@ -1,5 +1,6 @@
 import type { CourseRepository, EnrolledCourse } from "@workspace/course-domain";
 import type { KyselyInstance } from "../config/database";
+import type { Exam } from "node_modules/@workspace/course-domain/src/entities/exam";
 
 // Columns that make up an `EnrolledCourse`, shared by the queries below.
 const enrolledCourseColumns = [
@@ -20,5 +21,30 @@ export class KyselyCourseRepository implements CourseRepository {
             .select(enrolledCourseColumns)
             .orderBy("courses.created_at")
             .execute();
+    }
+
+    async findExamsByCourseId(courseId: string): Promise<Exam[]> {
+        const res = await this.db.
+            selectFrom("exams")
+            .where("course_id", "=", courseId)
+            .select([
+                "id",
+                "title",
+                "description",
+                "course_id",
+                "created_at",
+                "updated_at"
+            ])
+            .orderBy("exams.created_at")
+            .execute();
+
+        return res.map((row) => ({
+            id: row.id,
+            title: row.title,
+            description: row.description,
+            createdAt: row.created_at,
+            courseId: row.course_id,
+            updatedAt: row.updated_at
+        }))
     }
 }
