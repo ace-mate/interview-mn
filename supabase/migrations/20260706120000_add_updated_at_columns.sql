@@ -1,0 +1,7 @@
+-- Add updated_at to the core tables.
+
+ALTER TABLE users           ADD COLUMN updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW();
+ALTER TABLE courses         ADD COLUMN updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW();
+ALTER TABLE exams           ADD COLUMN updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW();
+ALTER TABLE course_members  ADD COLUMN updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW();
+ALTER TABLE questions       ADD COLUMN updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW();
