@@ -24,6 +24,7 @@ src/
     │   ├── app.ts                    Hono app, CORS, RPCHandler mount at /rpc/*
     │   └── orpc/
     │       ├── base.ts               os.$context<InitialContext>() builder
+    │       ├── logging.ts            Observability middleware (input/output/error)
     │       ├── map-errors.ts         Error→ORPCError middleware (registered once)
     │       ├── middlewares/require-auth.ts
     │       └── routers/              _app.ts, courses.ts, exams.ts
@@ -40,9 +41,10 @@ HTTP request
 Hono (app.ts)  ── CORS, mounts RPCHandler at /rpc/*, context = { headers }
    │
    ▼
-oRPC root router (_app.ts)  ── .use(requireAuth).use(mapErrors)
+oRPC root router (_app.ts)  ── .use(logging).use(mapErrors).use(requireAuth)
+   │                              logging:    log input, then output/error (outermost)
+   │                              mapErrors:  tagged error → ORPCError
    │                              requireAuth: verify JWT → context.authUser
-   │                              mapErrors:  wrap handler, tagged error → ORPCError
    ▼
 route handler (routers/*.ts)  ── Zod .input / .output validation
    │        runEffect( useCase(authUser.id, input) )
@@ -163,8 +165,17 @@ export const mapErrors = base.middleware(async ({ next }) => {
 - **Unmapped errors** are logged and returned as a generic 500 instead of leaking internals.
 
 This is why route handlers have **no `try/catch`** — mapping lives here, once. oRPC runs
-middleware in registration order (`requireAuth`, then `mapErrors`), and `mapErrors` wraps the
-handler that runs the effect.
+middleware in registration order (`logging` → `mapErrors` → `requireAuth`), so `mapErrors`
+wraps both `requireAuth` and the handler; a raw tagged error from the effect becomes an
+`ORPCError`, while `requireAuth`'s already-formed `ORPCError` passes straight through.
+
+## Observability — `logging` (`http/orpc/logging.ts`)
+
+A single middleware, registered as the **outermost** on the root router, logs every procedure
+call: its `input`, then either the `output` (success) or the `error` (failure), each with an
+ISO timestamp, the elapsed time, and the procedure key (`path`). Because oRPC middleware
+receives the input as its second argument and `next()` returns `{ output }`, this needs no
+per-handler code.
 
 ## Auth — `requireAuth` (`middlewares/require-auth.ts`)
 
