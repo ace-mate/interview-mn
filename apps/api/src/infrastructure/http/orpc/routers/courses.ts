@@ -11,14 +11,14 @@ const courseRepository = new KyselyCourseRepository(kyselyInstance);
 const listEnrolledCourses = new ListEnrolledCoursesUseCase(courseRepository);
 const getCourseDetails = new GetCourseDetailsUseCase(courseRepository);
 
-export const coursesRouter = {
+export const coursesRouter = base.prefix("/courses").router({
     list: base
         .use(requireAuth)
         .output(z.array(enrolledCourseSchema))
         .handler(({ context }) => listEnrolledCourses.execute(context.authUser.id)),
     get: base
         .use(requireAuth)
-        .route({ method: "GET", path: "/courses/{courseId}" })
+        .route({ method: "GET", path: "/{courseId}" })
         .input(z.object({ courseId: z.string().nonempty() }))
         .output(enrolledCourseSchema)
         .handler(async ({ input, context }) => {
@@ -32,4 +32,4 @@ export const coursesRouter = {
             }
         }),
     exams: examsRouter,
-};
+});
