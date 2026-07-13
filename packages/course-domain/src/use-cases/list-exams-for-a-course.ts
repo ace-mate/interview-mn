@@ -1,17 +1,23 @@
-import type { CourseRepository } from "../contracts/course-repository";
-import type { Exam } from "../entities/exam";
+import { Effect } from "effect";
 import { CourseNotFoundError } from "../errors/course-not-found";
+import { CourseRepository } from "../contracts/course-repository";
 
-export class ListExamsForACourseUseCase {
-    constructor(private readonly courses: CourseRepository) { }
 
-    async execute(userId: string, courseId: string): Promise<Exam[]> {
-        const isEnrolled = await this.courses.isUserEnrolledInCourse(userId, courseId);
+const ensureEnrolled = (userId: string, courseId: string) =>
+    Effect.serviceFunctions(CourseRepository)
+        .isUserEnrolledInCourse(userId, courseId).pipe(
+            Effect.filterOrFail(
+                (enrolled) => enrolled,
+                () => new CourseNotFoundError({ courseId }),
+            ),
+            Effect.asVoid,
+        );
 
-        if (!isEnrolled) {
-            throw new CourseNotFoundError(courseId);
-        }
-
-        return this.courses.findExamsByCourseId(courseId);
-    }
-}
+export const listExamsForACourse = (userId: string, courseId: string) =>
+    ensureEnrolled(userId, courseId)
+        .pipe(
+            Effect.flatMap(() =>
+                Effect
+                    .serviceFunctions(CourseRepository)
+                    .findExamsByCourseId(courseId)),
+        );

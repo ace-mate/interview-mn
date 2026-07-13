@@ -1,17 +1,12 @@
-import type { CourseRepository } from "../contracts/course-repository";
+import { Effect } from "effect";
 import type { EnrolledCourse } from "../entities/course";
 import { CourseNotFoundError } from "../errors/course-not-found";
+import { CourseRepository } from "../contracts/course-repository";
 
-export class GetCourseDetailsUseCase {
-    constructor(private readonly courses: CourseRepository) { }
-
-    async execute(userId: string, courseId: string): Promise<EnrolledCourse> {
-        const course = await this.courses.findEnrolledCourseByIdForUser(userId, courseId);
-
-        if (!course) {
-            throw new CourseNotFoundError(courseId);
-        }
-
-        return course;
-    }
-}
+export const getCourseDetails = (userId: string, courseId: string) =>
+    Effect.serviceFunctions(CourseRepository).findEnrolledCourseByIdForUser(userId, courseId).pipe(
+        Effect.filterOrFail(
+            (course): course is EnrolledCourse => course !== null,
+            () => new CourseNotFoundError({ courseId }),
+        ),
+    );

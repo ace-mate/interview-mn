@@ -1,9 +1,20 @@
+import { Context, type Effect } from "effect";
 import type { EnrolledCourse } from "../entities/course";
-import { Exam } from "../entities/exam";
+import type { Exam } from "../entities/exam";
+import type { DatabaseError } from "../errors/database-error";
 
-export interface CourseRepository {
-    findEnrolledByUser(userId: string): Promise<EnrolledCourse[]>;
-    findEnrolledCourseByIdForUser(userId: string, courseId: string): Promise<EnrolledCourse | null>
-    findExamsByCourseId(courseId: string): Promise<Exam[]>
-    isUserEnrolledInCourse(userId: string, courseId: string): Promise<boolean>
-}
+export class CourseRepository extends Context.Tag("CourseRepository")<
+    CourseRepository,
+    {
+        findEnrolledByUser(userId: string): Effect.Effect<EnrolledCourse[], DatabaseError>;
+        findEnrolledCourseByIdForUser(
+            userId: string,
+            courseId: string,
+        ): Effect.Effect<EnrolledCourse | null, DatabaseError>;
+        findExamsByCourseId(courseId: string): Effect.Effect<Exam[], DatabaseError>;
+        isUserEnrolledInCourse(
+            userId: string,
+            courseId: string,
+        ): Effect.Effect<boolean, DatabaseError>;
+    }
+>() { }

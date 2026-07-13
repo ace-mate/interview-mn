@@ -1,10 +1,5 @@
-import type { CourseRepository } from "../contracts/course-repository";
-import type { EnrolledCourse } from "../entities/course";
+import { Effect } from "effect";
+import { CourseRepository } from "../contracts/course-repository";
 
-export class ListEnrolledCoursesUseCase {
-  constructor(private readonly courses: CourseRepository) {}
-
-  execute(userId: string): Promise<EnrolledCourse[]> {
-    return this.courses.findEnrolledByUser(userId);
-  }
-}
+export const listEnrolledCourses = (userId: string) =>
+    Effect.serviceFunctions(CourseRepository).findEnrolledByUser(userId);

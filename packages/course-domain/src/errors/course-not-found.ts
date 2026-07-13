@@ -1,6 +1,9 @@
-export class CourseNotFoundError extends Error {
-    constructor(courseId: string) {
-        super(`Course ${courseId} not found`);
-        this.name = "CourseNotFoundError";
+import { Data } from "effect";
+
+export class CourseNotFoundError extends Data.TaggedError("CourseNotFoundError")<{
+    courseId: string;
+}> {
+    get message(): string {
+        return `Course ${this.courseId} not found`;
     }
 }
