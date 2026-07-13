@@ -2,19 +2,7 @@ import { RPCHandler } from "@orpc/server/fetch";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { env } from "../config/env";
-import { base } from "./orpc/base";
-import { logging } from "./orpc/middlewares/logging";
-import { requireAuth } from "./orpc/middlewares/require-auth";
-import { coursesRouter } from "./orpc/routers/courses";
-import { mapErrors } from "./orpc/middlewares/map-errors";
-
-const appRouter = base
-    .use(logging)
-    .use(mapErrors)
-    .use(requireAuth)
-    .router({
-        courses: coursesRouter,
-    });
+import { appRouter } from "./orpc/routers/_app";
 
 const handler = new RPCHandler(appRouter);
 
