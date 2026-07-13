@@ -1,4 +1,4 @@
-import { base } from "./base";
+import { base } from "../base";
 
 export const logging = base.middleware(async ({ next, path }, input) => {
     const procedure = path.join(".");

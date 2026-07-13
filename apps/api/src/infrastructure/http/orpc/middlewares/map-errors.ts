@@ -1,6 +1,6 @@
 import { ORPCError } from "@orpc/server";
 import { CourseNotFoundError, DatabaseError } from "@workspace/course-domain";
-import { base } from "./base";
+import { base } from "../base";
 
 export const mapErrors = base.middleware(async ({ next }) => {
     try {
