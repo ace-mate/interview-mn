@@ -1,17 +1,28 @@
+import { Context, Effect, Layer } from "effect";
 import { Kysely, PostgresDialect } from "kysely";
 import { Pool } from "pg";
-import type { Database } from "./database-types";
+import type { Database as DatabaseSchema } from "./database-types";
+import { EnvConfig } from "./env";
 
-const postgresDialect = new PostgresDialect({
-  pool: new Pool({
-    connectionString: process.env.DATABASE_URL,
-  }),
-});
+export type KyselyInstance = Kysely<DatabaseSchema>;
 
-export const kyselyInstance = new Kysely<Database>({
-  dialect: postgresDialect,
-});
+export class Database extends Context.Tag("Database")<Database, KyselyInstance>() { }
 
-export type KyselyInstance = typeof kyselyInstance;
-
-export type * from "./database-types";
+export const DatabaseLive = Layer.scoped(
+    Database,
+    EnvConfig.pipe(
+        Effect.flatMap((env) =>
+            Effect.acquireRelease(
+                Effect.sync(
+                    () =>
+                        new Kysely<DatabaseSchema>({
+                            dialect: new PostgresDialect({
+                                pool: new Pool({ connectionString: env.DATABASE_URL }),
+                            }),
+                        }),
+                ),
+                (db) => Effect.promise(() => db.destroy()),
+            ),
+        ),
+    ),
+);

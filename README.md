@@ -40,3 +40,13 @@ This mocked application allows educators to create courses and exams, while stud
 ├── TASK.md           # Task description
 └── README.md
 ```
+
+### Architecture docs
+
+The backend is built on an Effect.ts architecture (typed errors, `Layer`-based DI, error
+mapping at the oRPC boundary). Per-package guides:
+
+- **[`apps/api/README.md`](./apps/api/README.md)** — HTTP/oRPC layer, request lifecycle, the
+  Layer/runtime DI graph, error mapping, and how to add an endpoint.
+- **[`packages/course-domain/README.md`](./packages/course-domain/README.md)** — the domain
+  model, the `CourseRepository` port, tagged errors, use cases, and how to add a use case.

@@ -1,19 +1,16 @@
-import { mockCourses } from "@/lib/mock-data";
+"use client";
+
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { orpc } from "@/utils/orpc/client";
 
 interface CourseHeaderProps {
   courseId: string;
 }
 
 export function CourseHeader({ courseId }: CourseHeaderProps) {
-  const course = mockCourses.find((c) => c.id === courseId);
-
-  if (!course) {
-    return (
-      <div className="text-center">
-        <h1 className="text-3xl font-bold text-red-500">Course Not Found</h1>
-      </div>
-    );
-  }
+  const { data: course } = useSuspenseQuery(
+    orpc.courses.get.queryOptions({ input: { courseId } })
+  );
 
   return (
     <div className="text-center">

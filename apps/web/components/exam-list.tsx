@@ -1,12 +1,17 @@
-import { mockExams } from "@/lib/mock-data";
+"use client";
+
 import { ExamCard } from "./exam-card";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { orpc } from "@/utils/orpc/client";
 
 interface ExamListProps {
   courseId: string;
 }
 
 export function ExamList({ courseId }: ExamListProps) {
-  const exams = mockExams[courseId as keyof typeof mockExams] || [];
+  const { data: exams } = useSuspenseQuery(
+    orpc.courses.exams.listByCourseId.queryOptions({ input: { courseId } })
+  );
 
   if (exams.length === 0) {
     return (

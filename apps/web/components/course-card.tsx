@@ -1,8 +1,9 @@
+import type { Course } from "@workspace/course-domain";
 import { Button } from "@workspace/ui/components/button";
 import Link from "next/link";
+
 interface CourseCardProps {
-  // TODO: Fix this type
-  course: any;
+  course: Course;
 }
 
 export function CourseCard({ course }: CourseCardProps) {
